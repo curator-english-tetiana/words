@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренажер фраз — Пробний НМТ 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFBEA; --surface:#FFFFFF; --pill:#FFF2B8; --pill-strong:#FFE680;
+  --banner1:#F9CB2F; --banner2:#F3A60A; --accent:#F3A60A; --accent-ink:#FFFFFF;
+  --ink:#000000; --ink-soft:#5C4A12; --line:#F6DC7A; --ex:#9A5B00;
+  --ok:#2E7D32; --ok-bg:#E3F4E1; --bad:#B3261E; --bad-bg:#FBE3E0;
+  --chev:rgba(255,255,255,.28);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17130A; --surface:#221C0F; --pill:#3A2F14; --pill-strong:#57461A;
+    --banner1:#E0AE14; --banner2:#C9860A; --accent:#F9C30D; --accent-ink:#1A1405;
+    --ink:#FFF7DD; --ink-soft:#E6D29A; --line:#4D3F17; --ex:#F9C30D;
+    --ok:#8FD694; --ok-bg:#1F3320; --bad:#FF9A8F; --bad-bg:#3A1F1C;
+    --chev:rgba(255,255,255,.14);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17130A; --surface:#221C0F; --pill:#3A2F14; --pill-strong:#57461A;
+  --banner1:#E0AE14; --banner2:#C9860A; --accent:#F9C30D; --accent-ink:#1A1405;
+  --ink:#FFF7DD; --ink-soft:#E6D29A; --line:#4D3F17; --ex:#F9C30D;
+  --ok:#8FD694; --ok-bg:#1F3320; --bad:#FF9A8F; --bad-bg:#3A1F1C;
+  --chev:rgba(255,255,255,.14);
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope","Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px 48px}
+
+/* top bar like slide header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--pill);border-radius:14px;padding:8px 16px;margin:14px 0 10px}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#F06A5A}.dots i:nth-child(2){background:#E9B949}.dots i:nth-child(3){background:#57C26B}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;margin-left:10px}
+.logo span{color:var(--accent)}
+.themebtn{border:0;background:transparent;cursor:pointer;padding:6px;border-radius:8px;display:grid;place-items:center}
+
+/* banner with chevrons */
+.banner{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,var(--banner1),var(--banner2));padding:26px 22px 24px;text-align:center}
+.banner::before,.banner::after{content:"";position:absolute;top:0;bottom:0;width:180px;
+  background:
+   linear-gradient(135deg,transparent 46%,var(--chev) 46% 54%,transparent 54%) 0 0/60px 50%,
+   linear-gradient(45deg,transparent 46%,var(--chev) 46% 54%,transparent 54%) 0 100%/60px 50%;
+  background-repeat:repeat-x;opacity:.9}
+.banner::before{left:0}
+.banner::after{right:0;transform:scaleX(-1)}
+.banner h1{position:relative;margin:0;font-size:clamp(24px,4vw,34px);font-weight:700;color:#000;letter-spacing:-.01em}
+.banner p{position:relative;margin:6px 0 0;color:#2B2000;font-size:15px}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.tab{border:0;cursor:pointer;background:var(--pill);border-radius:999px;padding:9px 18px;font-weight:600}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:22px}
+.muted{color:var(--ink-soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spacer{height:14px}
+
+/* dictionary */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--pill-strong);border-color:var(--accent)}
+.search{width:100%;max-width:360px;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px}
+.group h2{font-size:20px;margin:22px 0 10px}
+.word{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:14px 18px;border-radius:18px;background:var(--pill);margin-bottom:10px}
+.word .en{font-weight:700;font-size:18px}
+.word .ua{color:var(--ink-soft)}
+.word .ex{grid-column:1/-1;font-style:italic;font-size:15.5px;color:var(--ex)}
+.word .ex b{color:var(--ink);font-weight:800}
+.learn{align-self:start;border:2px solid var(--accent);background:transparent;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.learn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.count{font-weight:700}
+
+/* exercise */
+.qhead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.qicon{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE27A,var(--banner2));display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.qtext{font-size:21px;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid transparent;background:var(--pill);border-radius:999px;padding:10px 18px 10px 10px;cursor:pointer;font-size:17px}
+.opt .l{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:15px}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.input{width:100%;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 16px;font-size:18px}
+textarea.input{min-height:90px;resize:vertical}
+.btn{border:0;cursor:pointer;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:10px 22px;font-weight:700}
+.btn.ghost{background:var(--pill);color:var(--ink)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:16px;display:none}
+.feedback.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+.feedback.bad{display:block;background:var(--bad-bg);color:var(--bad)}
+.feedback .fx{color:var(--ink);display:block;margin-top:4px;font-size:15.5px;font-style:italic}
+.progress{height:8px;border-radius:999px;background:var(--pill);overflow:hidden;margin-bottom:16px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.seg{display:inline-flex;background:var(--pill);border-radius:999px;padding:4px;gap:4px;margin-bottom:16px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 0 0 2px var(--accent) inset}
+
+/* sentence builder */
+.slot{min-height:58px;border:2px dashed var(--line);border-radius:18px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tok{border:0;background:var(--pill-strong);border-radius:12px;padding:7px 12px;cursor:pointer;font-weight:600}
+.slot .tok{background:var(--accent);color:var(--accent-ink)}
+
+/* results */
+.score{font-size:44px;font-weight:800;line-height:1}
+.review li{margin-bottom:8px}
+.review .wrong{color:var(--bad)}
+.review .right{color:var(--ok);font-weight:700}
+footer{margin-top:36px;color:var(--ink-soft);font-size:14px;text-align:center}
+@media (max-width:820px){
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tab{padding:9px 8px;text-align:center}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .banner{padding:18px 14px}
+  .banner p{font-size:14px}
+  .tabs{gap:6px}
+  .tab{font-size:14.5px;padding:9px 4px;white-space:nowrap}
+  .hide-sm{display:none}
+  .search{max-width:none}
+  .seg{display:flex}
+  .seg button{flex:1;padding:7px 6px}
+  .card{padding:16px}
+  .qtext{font-size:18px}
+  .banner::before,.banner::after{width:90px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="dots"><i></i><i></i><i></i><span class="logo">znohub<span>.</span></span></div>
+    <button class="themebtn" id="themeBtn" aria-label="Змінити тему"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </div>
+  <header class="banner">
+    <h1>Тренажер фраз</h1>
+    <p><span id="nPhr">30</span> сталих виразів із пробного НМТ 3: вчи, перекладай, складай речення і перевіряй себе</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Розділи">
+    <button class="tab" role="tab" data-view="words">Словник</button>
+    <button class="tab" role="tab" data-view="translate">Переклад</button>
+    <button class="tab" role="tab" data-view="synonyms">Синоніми</button>
+    <button class="tab" role="tab" data-view="gaps">Доповни<span class="hide-sm"> речення</span></button>
+    <button class="tab" role="tab" data-view="sentences">Речення</button>
+    <button class="tab" role="tab" data-view="test">Тест</button>
+  </nav>
+
+  <!-- WORDS -->
+  <section class="panel" id="p-words" role="tabpanel">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <input class="search" id="search" type="search" placeholder="Пошук фрази" aria-label="Пошук">
+      <span class="muted">Вивчено: <span class="count" id="learnedCount">0</span> із <span id="totalCount"></span></span>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="wordList"></div>
+  </section>
+
+  <!-- TRANSLATE -->
+  <section class="panel" id="p-translate" role="tabpanel">
+    <div class="seg" role="group" aria-label="Режим">
+      <button data-tmode="write" aria-pressed="true">Напиши англійською</button>
+      <button data-tmode="choose" aria-pressed="false">Обери переклад</button>
+    </div>
+    <div class="card" id="trCard"></div>
+  </section>
+
+  <!-- SYNONYMS -->
+  <section class="panel" id="p-synonyms" role="tabpanel">
+    <div class="card" id="synCard"></div>
+  </section>
+
+  <!-- GAPS -->
+  <section class="panel" id="p-gaps" role="tabpanel">
+    <div class="card" id="gapCard"></div>
+  </section>
+
+  <!-- SENTENCES -->
+  <section class="panel" id="p-sentences" role="tabpanel">
+    <div class="seg" role="group" aria-label="Режим">
+      <button data-smode="build" aria-pressed="true">Збери речення</button>
+      <button data-smode="write" aria-pressed="false">Напиши своє</button>
+    </div>
+    <div class="card" id="senCard"></div>
+  </section>
+
+  <!-- TEST -->
+  <section class="panel" id="p-test" role="tabpanel">
+    <div class="card" id="testCard"></div>
+  </section>
+
+  <footer>znohub. Підготовка до НМТ з англійської</footer>
+</div>
+
+<script>
+const G={v:'Дієслова з прийменниками і фразові дієслова',c:'Сталі словосполучення',a:'Лексика оголошень'};
+const W=[
+ {g:'v',en:'pay attention to',ua:'звертати увагу на',ex:'Participants must <b>pay</b> close <b>attention to</b> tiny differences',acc:['pay attention to','pay attention'],syn:'concentrate on',sen:'Students should pay attention to the teacher.',re:/\b(pay|pays|paid|paying)\s+(\w+\s+)?attention\s+to\b/i,
+  t:{q:'You must pay ___ to the details.',o:['attention','notice','care','focus'],a:0}},
+ {g:'v',en:'run out of (time)',ua:'вичерпати (час), не встигнути',ex:'competitors can <b>run out of</b> time',acc:['run out of','run out of time'],syn:'have no time left',sen:'We ran out of time before the last question.',re:/\b(run|runs|ran|running)\s+out\s+of\b/i,
+  t:{q:'We ran ___ of time and couldn’t finish the test.',o:['out','away','off','over'],a:0}},
+ {g:'v',en:'regard smth as',ua:'вважати чимось',ex:'once <b>regarded as</b> a quiet activity',acc:['regard as','regard something as'],syn:'consider',sen:'Many people regard coffee as a social drink.',re:/\b(regard|regards|regarded|regarding)\b.*\bas\b/i,
+  t:{q:'Many people regard coffee ___ a social drink.',o:['as','like','for','by'],a:0}},
+ {g:'v',en:'depend on',ua:'залежати від',ex:'many communities <b>depend on</b> it',acc:['depend on'],syn:'rely on',sen:'Our plans depend on the weather.',re:/\b(depend|depends|depended|depending)\s+on\b/i,
+  t:{q:'Our plans depend ___ the weather.',o:['on','of','from','at'],a:0}},
+ {g:'v',en:'be based on',ua:'ґрунтуватися на',ex:'popularity is often <b>based on</b> qualities…',acc:['be based on','based on'],syn:'be founded on',sen:'The film is based on a true story.',re:/\bbased\s+on\b/i,
+  t:{q:'The film is based ___ a true story.',o:['on','in','at','from'],a:0}},
+ {g:'v',en:'belong to',ua:'належати комусь',ex:'who the ring <b>belonged to</b>',acc:['belong to'],syn:'be owned by',sen:'This old ring belongs to my grandmother.',re:/\b(belong|belongs|belonged|belonging)\s+to\b/i,
+  t:{q:'Who does this bag belong ___?',o:['to','for','with','at'],a:0}},
+ {g:'v',en:'find out',ua:'дізнатися',ex:'Margaret <b>found out</b> who…',acc:['find out'],syn:'discover',sen:'I want to find out the truth.',re:/\b(find|finds|found|finding)\s+(\w+\s+)?out\b/i,
+  t:{q:'I need to find ___ when the train leaves.',o:['out','up','off','over'],a:0}},
+ {g:'v',en:'pull up',ua:'висмикувати (з землі)',ex:'<b>pulling up</b> vegetables',acc:['pull up'],syn:'uproot',sen:'She pulled up the weeds in her garden.',alt:['She pulled the weeds up in her garden.'],re:/\b(pull|pulls|pulled|pulling)\s+(\w+\s+){0,2}up\b/i,
+  t:{q:'She spent the morning pulling ___ weeds in the garden.',o:['up','off','over','away'],a:0}},
+ {g:'v',en:'protect smb from',ua:'захищати когось від',ex:'<b>protect</b> it <b>from</b> low temperatures',acc:['protect from','protect somebody from','protect someone from'],syn:'keep safe from',sen:'Sunglasses protect your eyes from bright light.',re:/\b(protect|protects|protected|protecting)\b.*\bfrom\b/i,
+  t:{q:'Sunscreen protects your skin ___ the sun.',o:['from','of','at','by'],a:0}},
+ {g:'v',en:'respond by + -ing',ua:'відреагувати тим, що…',ex:'venues have <b>responded by switching off</b> Wi-Fi',acc:['respond by'],syn:'react by',sen:'The school responded by changing the timetable.',re:/\b(respond|responds|responded|responding)\s+by\s+\w+ing\b/i,
+  t:{q:'The company responded ___ lowering its prices.',o:['by','with','for','at'],a:0}},
+ {g:'v',en:'identify smb as',ua:'розпізнати когось як',ex:'can <b>identify</b> them <b>as</b> an outsider',acc:['identify as','identify somebody as','identify someone as'],syn:'recognise as',sen:'The witness identified the man as the thief.',re:/\b(identify|identifies|identified|identifying)\b.*\bas\b/i,
+  t:{q:'The police identified the man ___ the thief.',o:['as','like','for','by'],a:0}},
+ {g:'v',en:'exchange news',ua:'обмінюватися новинами',ex:'people could <b>exchange news</b>',acc:['exchange news'],syn:'share news',sen:'We met for coffee to exchange news.',re:/\b(exchange|exchanges|exchanged|exchanging)\s+(\w+\s+)?news\b/i,
+  t:{q:'Обери правильний варіант: «обмінюватися новинами»',o:['exchange news','change news','exchange a news','change the news'],a:0}},
+ {g:'c',en:'quality of life',ua:'якість життя',ex:'reduce the <b>quality of life</b> for residents',acc:['quality of life'],sen:'Clean air improves the quality of life.',re:/\bquality\s+of\s+life\b/i,
+  t:{q:'Noise can reduce the ___ of life in big cities.',o:['quality','quantity','kind','level'],a:0}},
+ {g:'c',en:'face shortages',ua:'стикатися з нестачею',ex:'households can <b>face shortages</b>',acc:['face shortages','face shortage'],syn:'experience shortages',sen:'Many farmers face shortages of water.',re:/\b(face|faces|faced|facing)\s+(\w+\s+)?shortages?\b/i,
+  t:{q:'Some islands ___ water shortages every summer.',o:['face','look','watch','front'],a:0}},
+ {g:'c',en:'be given priority',ua:'отримувати пріоритет',ex:'if swimming pools… <b>are given priority</b>',acc:['be given priority','given priority','get priority'],syn:'be put first',sen:'Safety must be given priority.',re:/\b(given|give|gives|giving)\s+(\w+\s+)?priority\b/i,
+  t:{q:'Emergency patients are given ___.',o:['priority','primary','prior','prioritise'],a:0}},
+ {g:'c',en:'take place',ua:'відбуватися',ex:'actions <b>taking place</b> repeatedly',acc:['take place'],syn:'happen',sen:'The festival takes place every summer.',re:/\b(take|takes|took|taken|taking)\s+place\b/i,
+  t:{q:'The concert will take ___ on Saturday.',o:['place','part','space','time'],a:0}},
+ {g:'c',en:'have an effect (on)',ua:'впливати (на)',ex:'Even noise <b>has an effect</b>',acc:['have an effect','have an effect on','have effect on'],syn:'influence',sen:'Music has a strong effect on our mood.',re:/\b(have|has|had|having)\s+(an?\s+)?(\w+\s+)?effect\b/i,
+  t:{q:'Stress can have a negative effect ___ your health.',o:['on','at','to','in'],a:0}},
+ {g:'c',en:'attract attention',ua:'привертати увагу',ex:'attract international <b>attention</b>',acc:['attract attention'],syn:'draw attention',sen:'The bright poster attracted attention.',re:/\b(attract|attracts|attracted|attracting)\s+(\w+\s+)?attention\b/i,
+  t:{q:'Bright colours attract ___.',o:['attention','attentive','attend','attending'],a:0}},
+ {g:'c',en:'reduce demand',ua:'зменшувати попит',ex:'Higher charges can <b>reduce demand</b>',acc:['reduce demand'],syn:'lower demand',sen:'Higher prices can reduce demand.',re:/\b(reduce|reduces|reduced|reducing)\s+(\w+\s+)?demand\b/i,
+  t:{q:'Обери правильний варіант: «зменшувати попит»',o:['reduce demand','reduce request','lower the asking','reduce requirement'],a:0}},
+ {g:'c',en:'reduce consumption',ua:'зменшувати споживання',ex:'<b>reduce</b> water <b>consumption</b>',acc:['reduce consumption'],syn:'cut consumption',sen:'We should reduce our energy consumption.',re:/\b(reduce|reduces|reduced|reducing)\s+(\w+\s+){0,2}consumption\b/i,
+  t:{q:'Hotels must reduce water ___.',o:['consumption','consuming','consumer','consume'],a:0}},
+ {g:'c',en:'short-term profit',ua:'короткострокова вигода',ex:'prevent <b>short-term profit</b> from destroying…',acc:['short-term profit','short term profit'],sen:'Short-term profit is not the only goal.',re:/\bshort[- ]term\s+profits?\b/i,
+  t:{q:'Some companies care only about ___ profit.',o:['short-term','short-time','shortly','short-termed'],a:0}},
+ {g:'c',en:'deserve recognition',ua:'заслуговувати на визнання',ex:'producers <b>deserved recognition</b>',acc:['deserve recognition'],syn:'merit recognition',sen:'Doctors deserve recognition for their hard work.',re:/\b(deserve|deserves|deserved|deserving)\s+(\w+\s+)?recognition\b/i,
+  t:{q:'Volunteers deserve ___ for their work.',o:['recognition','recognise','recognising','recognised'],a:0}},
+ {g:'c',en:'provide an excuse (to)',ua:'бути приводом (для)',ex:'<b>provide an excuse to</b> meet a friend',acc:['provide an excuse','provide an excuse to'],syn:'give a reason (to)',sen:'The rain provided an excuse to stay at home.',re:/\b(provide|provides|provided|providing)\s+(an?\s+)?(\w+\s+)?excuse\b/i,
+  t:{q:'The rain provided an ___ to stay at home.',o:['excuse','apology','forgive','sorry'],a:0}},
+ {g:'c',en:'be close to tears',ua:'ледь не плакати',ex:'Joan <b>was close to tears</b>',acc:['be close to tears','close to tears'],syn:'be on the verge of tears',sen:'She was close to tears after the exam.',re:/\bclose\s+to\s+tears\b/i,
+  t:{q:'When she heard the news, she was close ___ tears.',o:['to','at','by','with'],a:0}},
+ {g:'c',en:'as intended',ua:'як було задумано',ex:'not all of them have worked <b>as intended</b>',acc:['as intended'],syn:'as planned',sen:'The project did not work as intended.',re:/\bas\s+intended\b/i,
+  t:{q:'The plan didn’t work as ___.',o:['intended','intending','intention','intend'],a:0}},
+ {g:'c',en:'in an attempt to',ua:'намагаючись',ex:'<b>in an attempt to</b> spread visitors more evenly',acc:['in an attempt to'],syn:'in an effort to',sen:'He left early in an attempt to avoid traffic.',alt:['In an attempt to avoid traffic he left early.'],re:/\bin\s+an\s+attempt\s+to\b/i,
+  t:{q:'He ran in an attempt ___ catch the bus.',o:['to','for','of','at'],a:0}},
+ {g:'a',en:'be (not) transferable',ua:'(не) можна передавати іншій особі',ex:'Passes are <b>not transferable</b>',acc:['be transferable','be not transferable','not transferable','transferable'],syn:'cannot be passed to another person',synFor:'be not transferable',sen:'This ticket is not transferable.',re:/\btransferable\b/i,
+  t:{q:'This ticket is not ___: only you can use it.',o:['transferable','transported','transmitted','translatable'],a:0}},
+ {g:'a',en:'be supplied / be provided',ua:'надається',ex:'Film and chemicals <b>are supplied</b>',acc:['be supplied','be provided','supplied','provided','be supplied / be provided'],syn:'be given',sen:'Water bottles are supplied at the start.',re:/\b(supplied|provided)\b/i,
+  t:{q:'All materials are ___ by the school.',o:['supplied','supplying','supply','supplies'],a:0}},
+ {g:'a',en:'be required',ua:'потрібно, обов’язково',ex:'Standard tickets <b>are required</b>',acc:['be required','required'],syn:'be necessary',sen:'A passport is required for this trip.',re:/\brequired\b/i,
+  t:{q:'A valid ID is ___ to enter the building.',o:['required','requiring','require','requirement'],a:0}},
+ {g:'a',en:'be limited to',ua:'обмежується (чимось)',ex:'Seats <b>are limited to</b> the front three rows',acc:['be limited to','limited to'],syn:'be restricted to',sen:'Entry is limited to adults.',re:/\blimited\s+to\b/i,
+  t:{q:'Seats are limited ___ 50 people.',o:['to','in','by','with'],a:0}},
+];
+const LET='АБВГ';
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/\(.*?\)/g,' ').replace(/\b(smb|smth|somebody|someone|something)\b/g,' ').replace(/\+\s*-ing/g,' ').replace(/[.,!?;:]/g,' ').replace(/\s+/g,' ').trim();
+const store={get(k,d){try{const v=localStorage.getItem('znohub-phr-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('znohub-phr-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* theme */
+(function(){const t=store.get('theme',null);if(t)document.documentElement.dataset.theme=t;
+ $('#themeBtn').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const n=cur==='dark'?'light':'dark';document.documentElement.dataset.theme=n;store.set('theme',n)}})();
+
+/* routing */
+const views=['words','translate','synonyms','gaps','sentences','test'];
+function show(v){if(!views.includes(v))v='words';
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===v));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+v));}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{location.hash=t.dataset.view});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* WORDS */
+let learned=new Set(store.get('learned',[]));let filter='all';
+$('#totalCount').textContent=W.length;$('#nPhr').textContent=W.length;
+const fbox=$('#filters');
+[['all','Усі'],['todo','Ще не вивчені']].forEach(([k,l])=>{
+ const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',k==='all');
+ b.onclick=()=>{filter=k;fbox.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderWords()};fbox.appendChild(b)});
+$('#search').oninput=renderWords;
+function renderWords(){
+ const q=$('#search').value.trim().toLowerCase();const box=$('#wordList');box.innerHTML='';
+ for(const g of ['v','c','a']){
+  const items=W.map((w,i)=>({w,i})).filter(({w,i})=>w.g===g&&(filter==='all'||filter===g||(filter==='todo'&&!learned.has(i)))&&(!q||w.en.toLowerCase().includes(q)||w.ua.toLowerCase().includes(q)));
+  if(!items.length)continue;
+  const sec=document.createElement('div');
+  items.forEach(({w,i})=>{const d=document.createElement('div');d.className='word';
+   d.innerHTML=`<div><div class="en">${esc(w.en)}</div><div class="ua">${esc(w.ua)}</div></div>
+   <button class="learn" aria-pressed="${learned.has(i)}">${learned.has(i)?'Вивчено ✓':'Позначити'}</button>
+   <div class="ex">${w.ex}</div>`;
+   d.querySelector('.learn').onclick=()=>{learned.has(i)?learned.delete(i):learned.add(i);store.set('learned',[...learned]);renderWords()};
+   sec.appendChild(d)});
+  box.appendChild(sec);}
+ if(!box.children.length)box.innerHTML='<p class="muted">Нічого не знайдено. Спробуй інше слово або скинь фільтр.</p>';
+ $('#learnedCount').textContent=learned.size;}
+renderWords();
+
+/* helper: multiple choice renderer */
+function mc(container,{question,options,answer,onDone,hint}){
+ container.innerHTML=`<div class="qhead"><div class="qicon" aria-hidden="true">?</div><div class="qtext">${question}</div></div>${hint?`<p class="muted" style="margin-top:-6px">${hint}</p>`:''}<div class="opts"></div><div class="feedback" role="status"></div>`;
+ const box=container.querySelector('.opts');const fb=container.querySelector('.feedback');
+ options.forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="l">${LET[k]}</span><span>${esc(o)}</span>`;
+  b.onclick=()=>{box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===answer)x.classList.add('ok')});
+   const ok=k===answer;if(!ok)b.classList.add('bad');onDone(ok,fb)};box.appendChild(b)});}
+
+/* TRANSLATE */
+let tmode='write',tOrder=shuffle(W.map((_,i)=>i)),tPos=0,tScore=0;
+document.querySelectorAll('[data-tmode]').forEach(b=>b.onclick=()=>{tmode=b.dataset.tmode;document.querySelectorAll('[data-tmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));tOrder=shuffle(W.map((_,i)=>i));tPos=0;tScore=0;renderTr()});
+function finish(card,score,total,again){card.innerHTML=`<div class="score">${score} / ${total}</div><p>${score===total?'Чудово, без жодної помилки.':score>=total*0.7?'Добрий результат. Повтори фрази, де були помилки.':'Варто ще раз переглянути словник і спробувати знову.'}</p><button class="btn">Почати знову</button>`;card.querySelector('.btn').onclick=again}
+function renderTr(){
+ const card=$('#trCard');
+ if(tPos>=tOrder.length){finish(card,tScore,tOrder.length,()=>{tOrder=shuffle(tOrder);tPos=0;tScore=0;renderTr()});return}
+ const w=W[tOrder[tPos]];
+ const head=`<div class="progress"><i style="width:${tPos/tOrder.length*100}%"></i></div><p class="muted">${tPos+1} із ${tOrder.length} · правильно: ${tScore}</p>`;
+ if(tmode==='write'){
+  card.innerHTML=head+`<div class="qhead"><div class="qicon" aria-hidden="true">?</div><div class="qtext">${esc(w.ua)}</div></div>
+   <input class="input" id="trIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напиши англійською" aria-label="Переклад англійською">
+   <div class="spacer"></div><div class="row"><button class="btn" id="trCheck">Перевірити</button><button class="btn ghost" id="trHint">Підказка</button><button class="btn ghost" id="trSkip">Показати відповідь</button></div>
+   <div class="feedback" id="trFb" role="status"></div>`;
+  const inp=$('#trIn');inp.focus();let done=false;
+  const next=()=>{tPos++;renderTr()};
+  const check=()=>{if(done){next();return}const v=norm(inp.value);if(!v)return;
+   const ok=w.acc.some(a=>norm(a)===v||norm(a).replace(/^be /,'')===v.replace(/^be /,''));
+   done=true;const fb=$('#trFb');if(ok)tScore++;
+   fb.className='feedback '+(ok?'ok':'bad');fb.innerHTML=(ok?'Правильно!':'Не зовсім. Правильно: <b>'+esc(w.en)+'</b>')+`<span class="fx">${w.ex}</span>`;
+   $('#trCheck').textContent='Далі';};
+  $('#trCheck').onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check()};
+  $('#trHint').onclick=()=>{const words=w.en.replace(/\(.*?\)/g,'').trim().split(' ');inp.placeholder=words.map(x=>x[0]+'…').join(' ');inp.focus()};
+  $('#trSkip').onclick=()=>{if(done)return;done=true;const fb=$('#trFb');fb.className='feedback bad';fb.innerHTML='Правильно: <b>'+esc(w.en)+'</b>'+`<span class="fx">${w.ex}</span>`;$('#trCheck').textContent='Далі'};
+ } else {
+  card.innerHTML=head+'<div id="trMc"></div><div class="spacer"></div><button class="btn" id="trNext" hidden>Далі</button>';
+  const others=shuffle(W.filter(x=>x!==w)).slice(0,3).map(x=>x.ua);const opts=shuffle([w.ua,...others]);
+  mc($('#trMc'),{question:esc(w.en),options:opts,answer:opts.indexOf(w.ua),onDone:(ok,fb)=>{if(ok)tScore++;fb.className='feedback '+(ok?'ok':'bad');fb.innerHTML=(ok?'Правильно!':'Правильно: <b>'+esc(w.ua)+'</b>')+`<span class="fx">${w.ex}</span>`;const n=$('#trNext');n.hidden=false;n.focus();n.onclick=()=>{tPos++;renderTr()}}});
+ }}
+renderTr();
+
+/* SYNONYMS */
+const SYN=W.filter(w=>w.syn);let sOrder=shuffle(SYN),sPos=0,sScore=0;
+function renderSyn(){const card=$('#synCard');
+ if(sPos>=sOrder.length){finish(card,sScore,sOrder.length,()=>{sOrder=shuffle(SYN);sPos=0;sScore=0;renderSyn()});return}
+ const w=sOrder[sPos];const others=shuffle(SYN.filter(x=>x!==w)).slice(0,3).map(x=>x.syn);const opts=shuffle([w.syn,...others]);
+ card.innerHTML=`<div class="progress"><i style="width:${sPos/sOrder.length*100}%"></i></div><p class="muted">${sPos+1} із ${sOrder.length} · правильно: ${sScore}</p><div id="synMc"></div><div class="spacer"></div><button class="btn" id="synNext" hidden>Далі</button>`;
+ mc($('#synMc'),{question:'Синонім до «'+esc(w.synFor||w.en)+'»',hint:esc(w.ua),options:opts,answer:opts.indexOf(w.syn),onDone:(ok,fb)=>{if(ok)sScore++;fb.className='feedback '+(ok?'ok':'bad');fb.innerHTML=(ok?'Правильно!':'Правильно: <b>'+esc(w.syn)+'</b>')+`<span class="fx">${esc(w.en)} = ${esc(w.syn)}</span>`;const n=$('#synNext');n.hidden=false;n.focus();n.onclick=()=>{sPos++;renderSyn()}}});}
+renderSyn();
+
+/* SENTENCES */
+let smode='build',bOrder=shuffle(W.map((_,i)=>i)),bPos=0,bScore=0;
+document.querySelectorAll('[data-smode]').forEach(b=>b.onclick=()=>{smode=b.dataset.smode;document.querySelectorAll('[data-smode]').forEach(x=>x.setAttribute('aria-pressed',x===b));bOrder=shuffle(W.map((_,i)=>i));bPos=0;bScore=0;renderSen()});
+const tokens=s=>s.replace(/[.]$/,'').split(' ');
+function renderSen(){const card=$('#senCard');
+ if(bPos>=bOrder.length){if(smode==='build'){finish(card,bScore,bOrder.length,()=>{bOrder=shuffle(bOrder);bPos=0;bScore=0;renderSen()})}else{card.innerHTML='<div class="score">Готово</div><p>Ти склав речення з усіма фразами.</p><button class="btn">Почати знову</button>';card.querySelector('.btn').onclick=()=>{bOrder=shuffle(bOrder);bPos=0;renderSen()}}return}
+ const w=W[bOrder[bPos]];
+ const head=`<div class="progress"><i style="width:${bPos/bOrder.length*100}%"></i></div><p class="muted">${bPos+1} із ${bOrder.length}${smode==='build'?' · правильно: '+bScore:''}</p>`;
+ if(smode==='build'){
+  const tk=tokens(w.sen);let picked=[];let pool=shuffle(tk.map((t,i)=>({t,i})));
+  if(pool.map(p=>p.t).join(' ')===tk.join(' '))pool=pool.reverse();
+  card.innerHTML=head+`<div class="qhead"><div class="qicon" aria-hidden="true">?</div><div class="qtext">Збери речення з фразою «${esc(w.en)}»</div></div><p class="muted" style="margin-top:-6px">${esc(w.ua)}</p>
+   <div class="slot" id="slot" aria-label="Твоє речення"></div><div class="bank" id="bank"></div><div class="spacer"></div>
+   <div class="row"><button class="btn" id="bCheck">Перевірити</button><button class="btn ghost" id="bReset">Почати заново</button></div><div class="feedback" id="bFb" role="status"></div>`;
+  let done=false;
+  const draw=()=>{const slot=$('#slot'),bank=$('#bank');slot.innerHTML='';bank.innerHTML='';
+   picked.forEach((p,k)=>{const b=document.createElement('button');b.className='tok';b.textContent=p.t;b.onclick=()=>{if(done)return;picked.splice(k,1);pool.push(p);draw()};slot.appendChild(b)});
+   pool.forEach((p,k)=>{const b=document.createElement('button');b.className='tok';b.textContent=p.t;b.onclick=()=>{if(done)return;pool.splice(k,1);picked.push(p);draw()};bank.appendChild(b)})};
+  draw();
+  $('#bReset').onclick=()=>{if(done)return;pool=pool.concat(picked);picked=[];draw()};
+  $('#bCheck').onclick=()=>{if(done){bPos++;renderSen();return}if(pool.length)return;
+   const got=picked.map(p=>p.t).join(' ');const goods=[w.sen,...(w.alt||[])].map(s=>s.replace(/[.]$/,''));
+   const ok=goods.some(g=>g.toLowerCase()===got.toLowerCase());done=true;if(ok)bScore++;
+   const fb=$('#bFb');fb.className='feedback '+(ok?'ok':'bad');fb.innerHTML=(ok?'Правильно!':'Правильний порядок:')+`<span class="fx">${esc(w.sen)}</span>`;$('#bCheck').textContent='Далі'};
+ } else {
+  card.innerHTML=head+`<div class="qhead"><div class="qicon" aria-hidden="true">✎</div><div class="qtext">Напиши власне речення з фразою «${esc(w.en)}»</div></div><p class="muted" style="margin-top:-6px">${esc(w.ua)}</p>
+   <textarea class="input" id="wIn" aria-label="Твоє речення" placeholder="Наприклад, про школу, подорож чи друзів"></textarea><div class="spacer"></div>
+   <div class="row"><button class="btn" id="wCheck">Перевірити</button><button class="btn ghost" id="wNext">Пропустити</button></div><div class="feedback" id="wFb" role="status"></div>`;
+  $('#wIn').focus();
+  $('#wNext').onclick=()=>{bPos++;renderSen()};
+  $('#wCheck').onclick=()=>{const v=$('#wIn').value.trim();const fb=$('#wFb');
+   if(v.split(/\s+/).length<4){fb.className='feedback bad';fb.innerHTML='Речення закоротке. Напиши хоча б 4 слова.';return}
+   if(w.re.test(v)){fb.className='feedback ok';fb.innerHTML='Фразу вжито. Порівняй зі зразком і перевір граматику (час, артиклі, порядок слів).'+`<span class="fx">Зразок: ${esc(w.sen)}</span>`;$('#wNext').textContent='Далі'}
+   else{fb.className='feedback bad';fb.innerHTML='Не бачу в реченні фрази «'+esc(w.en)+'» у правильній формі. Перевір прийменник і порядок слів.'+`<span class="fx">Зразок: ${esc(w.sen)}</span>`}};
+ }}
+renderSen();
+
+/* TEST */
+let test=null;
+function newTest(){const pick=shuffle(W.map((_,i)=>i)).slice(0,15);
+ test={qs:pick.map((i,k)=>{const w=W[i];
+  if(k%3===2){const others=shuffle(W.filter(x=>x!==w)).slice(0,3).map(x=>x.en);const o=shuffle([w.en,...others]);return {q:'Як англійською «'+w.ua+'»?',o,a:o.indexOf(w.en),w}}
+  const o=w.t.o.map((t,j)=>({t,j}));const s=shuffle(o);return {q:w.t.q,o:s.map(x=>x.t),a:s.findIndex(x=>x.j===w.t.a),w}}),pos:0,ans:[]};renderTest()}
+function renderTest(){const card=$('#testCard');
+ if(!test){card.innerHTML='<div class="qhead"><div class="qicon" aria-hidden="true">✓</div><div class="qtext">Перевір себе</div></div><p>15 випадкових питань: доповни речення або обери переклад. Відповідь можна дати лише один раз, результат побачиш наприкінці.</p><button class="btn" id="tStart">Почати тест</button>';$('#tStart').onclick=newTest;return}
+ const {qs,pos}=test;
+ if(pos>=qs.length){const score=test.ans.filter((a,i)=>a===qs[i].a).length;
+  card.innerHTML=`<div class="score">${score} / ${qs.length}</div><p>${score===qs.length?'Ідеально!':score>=11?'Добрий результат.':'Повтори фрази зі списку помилок і спробуй ще раз.'}</p>
+   ${score<qs.length?'<h3>Помилки</h3><ol class="review">'+qs.map((q,i)=>test.ans[i]===q.a?'':`<li>${esc(q.q)}<br><span class="wrong">Твоя відповідь: ${esc(q.o[test.ans[i]])}</span> · <span class="right">${esc(q.o[q.a])}</span> <span class="muted">(${esc(q.w.en)})</span></li>`).join('')+'</ol>':''}
+   <button class="btn" id="tAgain">Новий тест</button>`;$('#tAgain').onclick=newTest;return}
+ const q=qs[pos];
+ card.innerHTML=`<div class="progress"><i style="width:${pos/qs.length*100}%"></i></div><p class="muted">Питання ${pos+1} із ${qs.length}</p><div id="tMc"></div><div class="spacer"></div><button class="btn" id="tNext" hidden>Далі</button>`;
+ mc($('#tMc'),{question:esc(q.q),options:q.o,answer:q.a,onDone:(ok,fb)=>{test.ans[pos]=[...$('#tMc').querySelectorAll('.opt')].findIndex(b=>b.classList.contains('bad'));if(ok)test.ans[pos]=q.a;
+  fb.className='feedback '+(ok?'ok':'bad');fb.innerHTML=ok?'Правильно!':'Правильно: <b>'+esc(q.o[q.a])+'</b>';const n=$('#tNext');n.hidden=false;n.textContent=pos===qs.length-1?'Результат':'Далі';n.focus();n.onclick=()=>{test.pos++;renderTest()}}});}
+renderTest();
+
+/* GAPS: choose the phrase that completes the sentence */
+const GAPS=[
+ ['Please ___ what the teacher is saying.','pay attention to',['belong to','take place','reduce demand']],
+ ['Drivers must ___ road signs at all times.','pay attention to',['find out','belong to','take place']],
+ ['We ___ milk, so I need to go to the shop.','have run out of',['have belonged to','have found out','have taken place']],
+ ['Hurry up, or we’ll ___ time!','run out of',['pay attention to','belong to','take place']],
+ ['Many people ___ him as the best player in the team.','regard',['depend','belong','respond']],
+ ['This castle is ___ as a symbol of the city.','regarded',['supplied','limited','transferable']],
+ ['Whether we go to the beach will ___ the weather.','depend on',['belong to','pay attention to','take place']],
+ ['Young children ___ their parents for almost everything.','depend on',['find out','take place','face shortages']],
+ ['The film is ___ a famous novel.','based on',['limited to','close to','required']],
+ ['Your final mark will be ___ the results of three tests.','based on',['given priority','close to tears','transferable']],
+ ['Does this umbrella ___ you?','belong to',['run out of','take place','face shortages']],
+ ['This house used to ___ a famous writer.','belong to',['respond by','find out','face shortages']],
+ ['I called the station to ___ when the next train leaves.','find out',['pull up','take place','belong to']],
+ ['She was shocked when she ___ the truth about her friend.','found out',['pulled up','took place','belonged to']],
+ ['Every spring, my grandfather ___ the weeds in his garden.','pulls up',['finds out','takes place','depends on']],
+ ['Don’t ___ those plants — they are vegetables, not weeds!','pull up',['find out','belong to','take place']],
+ ['A warm jacket will ___ you from the cold.','protect',['depend','belong','respond']],
+ ['Sunglasses ___ your eyes from strong light.','protect',['regard','identify','belong']],
+ ['The shop ___ by lowering its prices.','responded',['depended','belonged','regarded']],
+ ['The government ___ by building two new schools.','responded',['depended','belonged','deserved']],
+ ['The witness ___ the woman as the driver of the car.','identified',['depended','belonged','provided']],
+ ['Experts have ___ the painting as a fake.','identified',['belonged','depended','taken']],
+ ['Old friends met in a café to ___.','exchange news',['face shortages','reduce demand','pull up']],
+ ['At the village market, people used to ___ and gossip.','exchange news',['run out of','be limited to','pull up']],
+ ['Parks and clean air improve the ___ in a city.','quality of life',['short-term profit','close to tears','in an attempt to']],
+ ['Noise from the new airport has reduced the residents’ ___.','quality of life',['excuse','priority','as intended']],
+ ['In dry summers, many villages ___ of water.','face shortages',['take place','pay attention','find out']],
+ ['During the war, people had to ___ of food and fuel.','face shortages',['take place','respond by','belong to']],
+ ['At the airport, families with small children are ___.','given priority',['close to tears','based on','limited to']],
+ ['In an emergency, safety must be ___.','given priority',['supplied with','based on','close to']],
+ ['The wedding will ___ in a small church by the sea.','take place',['pay attention','find out','belong']],
+ ['The music festival ___ every August.','takes place',['belongs','depends','finds out']],
+ ['Lack of sleep can ___ your memory.','have an effect on',['belong to','run out of','take place']],
+ ['The new rules had a big ___ local businesses.','effect on',['attention to','excuse to','priority to']],
+ ['The bright red car ___ in the car park.','attracted attention',['faced shortages','took place','reduced demand']],
+ ['She waved her arms to ___.','attract attention',['take place','belong to','be required']],
+ ['Higher ticket prices may ___ for public transport.','reduce demand',['attract attention','face shortages','take place']],
+ ['Bad online reviews can quickly ___ for a product.','reduce demand',['pay attention','belong','exchange news']],
+ ['Turning off the lights helps to ___ of electricity.','reduce consumption',['exchange news','take place','attract attention']],
+ ['The city asked residents to ___ of water during the heatwave.','reduce consumption',['take place','belong to','pull up']],
+ ['The company cut down the forest for ___.','short-term profit',['quality of life','close to tears','as intended']],
+ ['Good managers think about the future, not only about ___.','short-term profit',['close to tears','as intended','transferable']],
+ ['Nurses ___ for their hard and difficult work.','deserve recognition',['take place','belong to','pull up']],
+ ['Her brave actions really ___.','deserve recognition',['pull up','run out of','find out']],
+ ['The rainy weather ___ to stay at home.','provided an excuse',['took place','belonged','paid attention']],
+ ['A birthday can ___ to meet old friends.','provide an excuse',['take place','depend on','pull up']],
+ ['When she lost her phone on the trip, she ___.','was close to tears',['was limited to','was required','was transferable']],
+ ['The film was so sad that I ___.','was close to tears',['was based on','was given priority','was supplied']],
+ ['The new computer system didn’t work ___.','as intended',['in an attempt to','close to tears','short-term profit']],
+ ['Everything went ___, and the party was a great success.','as intended',['in an attempt to','belong to','depend on']],
+ ['He took a taxi ___ get there on time.','in an attempt to',['as intended','close to tears','based on']],
+ ['The school changed the timetable ___ reduce stress.','in an attempt to',['as intended','belong to','limited to']],
+ ['This ticket has your name on it, so it is not ___.','transferable',['based on','limited to','close to']],
+ ['The gym membership is personal and ___ to another person.','not transferable',['not intended','not based','not regarded']],
+ ['Towels are ___ by the hotel, so you don’t need to bring them.','provided',['required','limited','transferable']],
+ ['All the equipment is ___, so you only need to bring yourself.','supplied',['required','limited to','based on']],
+ ['A passport is ___ for international travel.','required',['transferable','close to tears','based on']],
+ ['No previous experience is ___ for this job.','required',['supplied','limited to','close to']],
+ ['Entry to the club is ___ members only.','limited to',['based on','close to','belonged to']],
+ ['Each passenger is ___ one small bag.','limited to',['required','close to','based on']],
+];
+const ROUND=10;let gUsed=new Set(),gSet=[],gPos=0,gScore=0;
+function newGapRound(){let free=GAPS.map((_,i)=>i).filter(i=>!gUsed.has(i));if(free.length<ROUND){gUsed=new Set();free=GAPS.map((_,i)=>i)}
+ gSet=shuffle(free).slice(0,ROUND);gSet.forEach(i=>gUsed.add(i));gPos=0;gScore=0;renderGap()}
+function renderGap(){const card=$('#gapCard');
+ if(gPos>=gSet.length){card.innerHTML=`<div class="score">${gScore} / ${gSet.length}</div><p>${gScore===gSet.length?'Чудово, без жодної помилки.':gScore>=7?'Добрий результат.':'Повтори фрази в словнику і спробуй ще раз.'}</p><p class="muted">У новій спробі будуть інші речення.</p><button class="btn" id="gAgain">Спробувати ще</button>`;$('#gAgain').onclick=newGapRound;return}
+ const [s,a,d]=GAPS[gSet[gPos]];const opts=shuffle([a,...d]);
+ card.innerHTML=`<div class="progress"><i style="width:${gPos/gSet.length*100}%"></i></div><p class="muted">${gPos+1} із ${gSet.length} · правильно: ${gScore}</p><div id="gMc"></div><div class="spacer"></div><button class="btn" id="gNext" hidden>Далі</button>`;
+ mc($('#gMc'),{question:esc(s).replace('___','<span style="display:inline-block;min-width:90px;border-bottom:3px solid var(--accent)">&nbsp;</span>'),options:opts,answer:opts.indexOf(a),onDone:(ok,fb)=>{if(ok)gScore++;fb.className='feedback '+(ok?'ok':'bad');fb.innerHTML=(ok?'Правильно!':'Правильно: <b>'+esc(a)+'</b>')+`<span class="fx">${esc(s.replace('___',a))}</span>`;const n=$('#gNext');n.hidden=false;n.textContent=gPos===gSet.length-1?'Результат':'Далі';n.focus();n.onclick=()=>{gPos++;renderGap()}}});}
+newGapRound();
+
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
